@@ -1,0 +1,129 @@
+var Estudiante = /** @class */ (function () {
+    function Estudiante(id, nombre, edad, carrera, activo, promedio) {
+        if (activo === void 0) { activo = true; }
+        if (promedio === void 0) { promedio = 0; }
+        this.id = id;
+        this.nombre = nombre;
+        this.edad = edad;
+        this.carrera = carrera;
+        this.activo = activo;
+        this.promedio = promedio;
+    }
+    return Estudiante;
+}());
+var SistemaEstudiantes = /** @class */ (function () {
+    function SistemaEstudiantes() {
+        this.estudiantes = [];
+    }
+    //Agregar estudiante
+    SistemaEstudiantes.prototype.agregar = function (est) {
+        //Validar ID repetido
+        for (var i = 0; i < this.estudiantes.length; i++) {
+            if (this.estudiantes[i].id === est.id) {
+                return { ok: false, mensaje: "ID ya existente" };
+            }
+        }
+        //Validar edad
+        if (est.edad < 15 || est.edad > 80) {
+            return { ok: false, mensaje: "Edad inválida" };
+        }
+        //Validar promedio
+        if (est.promedio < 0 || est.promedio > 10) {
+            return { ok: false, mensaje: "Promedio inválido" };
+        }
+        this.estudiantes.push(est);
+        return { ok: true, mensaje: "Estudiante agregado correctamente", data: est };
+    };
+    //Listar todos
+    SistemaEstudiantes.prototype.listar = function () {
+        return this.estudiantes;
+    };
+    //Buscar por ID 
+    SistemaEstudiantes.prototype.buscarPorId = function (id) {
+        for (var i = 0; i < this.estudiantes.length; i++) {
+            if (this.estudiantes[i].id === id) {
+                return { ok: true, mensaje: "Estudiante encontrado", data: this.estudiantes[i] };
+            }
+        }
+        return { ok: false, mensaje: "Estudiante no encontrado" };
+    };
+    //Actualizar promedio
+    SistemaEstudiantes.prototype.actualizarPromedio = function (id, nuevoPromedio) {
+        if (nuevoPromedio < 0 || nuevoPromedio > 10) {
+            return { ok: false, mensaje: "Promedio inválido" };
+        }
+        for (var i = 0; i < this.estudiantes.length; i++) {
+            if (this.estudiantes[i].id === id) {
+                this.estudiantes[i].promedio = nuevoPromedio;
+                return { ok: true, mensaje: "Promedio actualizado", data: this.estudiantes[i] };
+            }
+        }
+        return { ok: false, mensaje: "Estudiante no encontrado" };
+    };
+    //Cambiar estado activo/inactivo
+    SistemaEstudiantes.prototype.cambiarEstado = function (id, activo) {
+        for (var i = 0; i < this.estudiantes.length; i++) {
+            if (this.estudiantes[i].id === id) {
+                this.estudiantes[i].activo = activo;
+                return { ok: true, mensaje: "Estado actualizado", data: this.estudiantes[i] };
+            }
+        }
+        return { ok: false, mensaje: "Estudiante no encontrado" };
+    };
+    //Listar solo activos 
+    SistemaEstudiantes.prototype.listarActivos = function () {
+        var activos = [];
+        for (var i = 0; i < this.estudiantes.length; i++) {
+            if (this.estudiantes[i].activo === true) {
+                activos.push(this.estudiantes[i]);
+            }
+        }
+        return activos;
+    };
+    //Promedio general 
+    SistemaEstudiantes.prototype.promedioGeneral = function () {
+        if (this.estudiantes.length === 0)
+            return 0;
+        var suma = 0;
+        for (var i = 0; i < this.estudiantes.length; i++) {
+            suma += this.estudiantes[i].promedio;
+        }
+        return suma / this.estudiantes.length;
+    };
+    return SistemaEstudiantes;
+}());
+//Ejemplo de uso
+function mostrarEstudiantes(lista) {
+    for (var i = 0; i < lista.length; i++) {
+        console.log("ID:", lista[i].id, "| Nombre:", lista[i].nombre, "| Edad:", lista[i].edad, "| Carrera:", lista[i].carrera, "| Activo:", lista[i].activo, "| Promedio:", lista[i].promedio);
+    }
+}
+//Demo mínima
+function ejecutarDemoMinima(sistema) {
+    console.log("Agregando estudiantes...");
+    sistema.agregar(new Estudiante(1, "Mateo", 20, "Software", true, 8));
+    sistema.agregar(new Estudiante(2, "Danny", 19, "Software", true, 9));
+    sistema.agregar(new Estudiante(3, "Anthony", 20, "Software", true, 7));
+    console.log("\nLista de estudiantes:");
+    mostrarEstudiantes(sistema.listar());
+    console.log("\nBuscar estudiante con id 1:");
+    var resultado = sistema.buscarPorId(1);
+    if (resultado.ok && resultado.data) {
+        var e = resultado.data;
+        console.log("ID:", e.id, "Nombre:", e.nombre, "Promedio:", e.promedio);
+    }
+    else {
+        console.log("No encontrado");
+    }
+    console.log("\nActualizar promedio del id 1:");
+    console.log(sistema.actualizarPromedio(1, 9));
+    console.log("\nCambiar estado del id 1 a inactivo:");
+    console.log(sistema.cambiarEstado(1, false));
+    console.log("\nEstudiantes activos:");
+    mostrarEstudiantes(sistema.listarActivos());
+    console.log("\nPromedio general:");
+    console.log(sistema.promedioGeneral());
+}
+// Ejecutar demo mínima
+var sistema = new SistemaEstudiantes();
+ejecutarDemoMinima(sistema);
